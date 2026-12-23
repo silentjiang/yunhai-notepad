@@ -4,3 +4,5 @@
 test-files/
 .swiftpm/
 Thumbs.db
+xcuserdata/
+DerivedData/
