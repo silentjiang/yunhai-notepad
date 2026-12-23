@@ -2,11 +2,10 @@ import SwiftUI
 import UIKit
 
 final class EditorTextView: UITextView {
-    private var wraps = true
     private var lastHeight: CGFloat = 0
 
     static func make() -> EditorTextView {
-        // TextKit 1：大文件滚动稳定，不换行模式也可靠
+        // TextKit 1：大文件滚动稳定
         let storage = NSTextStorage(), layout = NSLayoutManager()
         let container = NSTextContainer(size: CGSize(width: 300, height: CGFloat.greatestFiniteMagnitude))
         container.widthTracksTextView = true
@@ -29,32 +28,6 @@ final class EditorTextView: UITextView {
         view.textColor = .label
         view.accessibilityIdentifier = "editor"
         return view
-    }
-
-    func setWrap(_ on: Bool) {
-        guard on != wraps else { return }
-        wraps = on
-        textContainer.widthTracksTextView = on
-        if on {
-            textContainer.size.width = max(bounds.width - textContainerInset.left - textContainerInset.right, 50)
-            contentOffset.x = 0
-        } else {
-            textContainer.size.width = 100_000
-        }
-        layoutManager.textContainerChangedGeometry(textContainer)
-        setNeedsLayout()
-    }
-
-    override var contentSize: CGSize {
-        get { super.contentSize }
-        set {
-            var size = newValue
-            if wraps { size.width = min(size.width, bounds.width) } else {
-                let used = layoutManager.usedRect(for: textContainer).width
-                size.width = max(bounds.width, used + textContainerInset.left + textContainerInset.right + 10)
-            }
-            super.contentSize = size
-        }
     }
 
     override func layoutSubviews() {

@@ -19,7 +19,7 @@ struct NoteView: View {
         .background(Color(.systemBackground))
         .overlay { if model.busy { ProgressView().controlSize(.large) } }
         .sheet(isPresented: $model.showSettings) { SettingsView() }
-        .onChange(of: [prefs.fontName, "\(prefs.fontSize)", "\(prefs.wordWrap)", "\(prefs.spellCheck)", "\(prefs.autocorrect)"]) {
+        .onChange(of: [prefs.fontName, "\(prefs.fontSize)", "\(prefs.spellCheck)", "\(prefs.autocorrect)"]) {
             model.applyPrefs()
         }
     }
@@ -115,7 +115,6 @@ private struct MenuRow: View {
                 button("还原默认缩放", "1.magnifyingglass") { model.setZoom(100) }
                 Divider()
                 Toggle("状态栏", isOn: $prefs.statusBar)
-                Toggle("自动换行", isOn: $prefs.wordWrap)
             }
             Spacer()
             if doc.isEditing {
@@ -246,7 +245,6 @@ struct SettingsView: View {
                     Picker("主题", selection: $prefs.theme) { ForEach(Theme.allCases, id: \.self) { Text($0.title) } }
                     Picker("字体", selection: $prefs.fontName) { ForEach(Prefs.fonts, id: \.0) { Text($0.1).tag($0.0) } }
                     Stepper("字号 \(Int(prefs.fontSize))", value: $prefs.fontSize, in: 8...48)
-                    Toggle("自动换行", isOn: $prefs.wordWrap)
                 }
                 Section {
                     Toggle("拼写检查", isOn: $prefs.spellCheck)

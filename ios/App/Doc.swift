@@ -97,7 +97,6 @@ import UIKit
     func apply(_ prefs: Prefs, zoom: Int) {
         let font = prefs.font(zoom: zoom)
         if editor.font != font { editor.font = font }
-        editor.setWrap(prefs.wordWrap)
         editor.spellCheckingType = prefs.spellCheck ? .yes : .no
         editor.autocorrectionType = prefs.autocorrect ? .yes : .no
     }
