@@ -1,0 +1,6 @@
+.build/
+*.app
+.DS_Store
+test-files/
+.swiftpm/
+Thumbs.db

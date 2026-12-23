@@ -1,31 +1,42 @@
-# 云海记事本 v1.0.0
+# 云海记事本
 
-首个版本。简洁的 macOS 纯文本编辑器：打开 txt 时保留原来的编码和换行符，保存后可以在 Windows 上直接打开。
+一个开源、免费、简洁的 macOS 纯文本编辑器：打开 txt 时保留原来的编码和换行符，保存后可以在 Windows 上直接打开；新文件默认 UTF-8 + CRLF。
 
-## 主要功能
+## 功能
 
-- 标签页和多窗口
+- 标签页，也可以新建窗口
 - 查找、替换、转到指定行
-- 插入时间/日期、字体、缩放、自动换行、状态栏
-- 支持 UTF-8、带有 BOM 的 UTF-8、UTF-16 LE / BE、ANSI；新文件默认 UTF-8 + CRLF
+- 插入时间/日期（F5）
+- 字体、缩放、自动换行
+- 状态栏：行列、字符数、缩放、换行符、编码
+- 支持 UTF-8、带有 BOM 的 UTF-8、UTF-16 LE / BE、ANSI；当前编码存不下某个字符时会先询问，不会悄悄丢字
 - 打印，可设置页眉页脚
-- 关闭后再打开，恢复标签页和未保存的内容
+- 关闭后再打开，恢复标签页和未保存的内容（可在设置里关闭）
 
-## 下载
+## 系统要求
 
-| 文件 | 适用 |
-| --- | --- |
-| `yunhai-notepad-mac-arm64.zip` | macOS 14 或更高版本，仅支持 Apple 芯片（M 系列） |
-
-SHA-256：
-
-```text
-a042d19bb4b1511608cc042d243805d0200097d877db9cfa3ebf2619803cd5da  yunhai-notepad-mac-arm64.zip
-```
+- macOS 14 或更高版本
+- 仅支持 Apple 芯片（M 系列）
 
 ## 第一次打开
 
-解压后双击 `云海记事本.app`。App 没有开发者数字签名，如果被系统拦截，请到「系统设置 → 隐私与安全性」点「仍要打开」。
+App 没有开发者数字签名。第一次打开如果被系统拦截，请到「系统设置 → 隐私与安全性」点「仍要打开」。
+
+## 隐私
+
+- 不收集任何数据。
+- 只有在你点「使用必应搜索」时，才会用浏览器打开必应，搜索选中的文字。
+- 为了下次能恢复，未保存的内容会以明文存在本机的 `~/Library/Application Support/云海记事本`。
+
+## 自己编译
+
+需要 Xcode 或 Xcode Command Line Tools。在项目文件夹里运行：
+
+```bash
+./build.sh
+```
+
+会生成 `云海记事本.app`（本地 ad-hoc 签名）。
 
 ## 免责声明 / Disclaimer
 
@@ -48,3 +59,7 @@ This software is developed independently. It is not affiliated with, authorized 
 Users should back up important files and check their contents after saving. Users bear the risk of any file corruption, data loss or formatting changes resulting from the use of this software.
 
 This software is provided "as is", without warranty of any kind, express or implied. To the maximum extent permitted by applicable law, the developer is not liable for any direct or indirect consequences arising from its use. By using this software, you acknowledge that you have read and agree to this disclaimer.
+
+## 许可证
+
+[MIT](LICENSE)

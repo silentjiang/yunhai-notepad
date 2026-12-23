@@ -1,0 +1,21 @@
+云海记事本 —— 免责声明 / Disclaimer
+
+免责声明
+
+本软件为免费的开源工具，供个人学习与研究使用。
+
+本软件是独立开发的，与微软公司（Microsoft）没有任何关联，也未获得其授权或认可。Windows、记事本（Notepad）等名称和商标归其各自权利人所有，文中提及仅为说明用途和兼容性。
+
+使用者应自行备份重要文件，并在保存后核对内容。因使用本软件造成的文件损坏、内容丢失或格式变化，由使用者自行承担。
+
+本软件按「现状」提供，不作任何明示或默示的保证。在适用法律允许的最大范围内，开发者不对使用本软件产生的任何直接或间接后果承担责任。使用本软件即表示你已阅读并同意本声明。
+
+Disclaimer
+
+This is free, open-source software intended for personal learning and research.
+
+This software is developed independently. It is not affiliated with, authorized by, or endorsed by Microsoft Corporation. Windows, Notepad and other names and trademarks belong to their respective owners and are mentioned only to describe purpose and compatibility.
+
+Users should back up important files and check their contents after saving. Users bear the risk of any file corruption, data loss or formatting changes resulting from the use of this software.
+
+This software is provided "as is", without warranty of any kind, express or implied. To the maximum extent permitted by applicable law, the developer is not liable for any direct or indirect consequences arising from its use. By using this software, you acknowledge that you have read and agree to this disclaimer.
