@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
-VERSION="1.0.0"
-OUT_DIR="../云海记事本-发布/ios-v$VERSION"
+VERSION="1.1.0"
+OUT_DIR="../云海记事本-发布/v$VERSION"
 IPA_NAME="yunhai-notepad-ios.ipa"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
