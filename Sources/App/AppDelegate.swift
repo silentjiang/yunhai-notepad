@@ -36,11 +36,17 @@ import SwiftUI
         newWindow(docs)
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) { NSApp.activate() }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.activate()
+        DefaultApp.shared.setUpOnFirstRun()
+    }
 
     func application(_ application: NSApplication, open urls: [URL]) { open(urls, in: nil) }
 
-    func applicationDidBecomeActive(_ notification: Notification) { windows.forEach { $0.model.reloadChangedFiles() } }
+    func applicationDidBecomeActive(_ notification: Notification) {
+        windows.forEach { $0.model.reloadChangedFiles() }
+        DefaultApp.shared.refresh()
+    }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         if windows.isEmpty { newWindow() }

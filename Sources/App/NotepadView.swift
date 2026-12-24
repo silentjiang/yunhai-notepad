@@ -10,6 +10,7 @@ struct NotepadView: View {
             TabStrip(model: model)
             MenuRow(model: model)
             Divider()
+            if DefaultApp.shared.needsMove { MoveNotice() }
             EditorHost(doc: model.current)
                 .overlay(alignment: .top) { if model.showFind { FindBar(model: model).padding(8) } }
             if prefs.statusBar {
@@ -22,6 +23,27 @@ struct NotepadView: View {
         .onChange(of: "\(model.current.title)|\(model.current.isDirty)", initial: true) {
             model.window?.title = model.current.title + " - 云海记事本"
             model.window?.isDocumentEdited = model.current.isDirty
+        }
+    }
+}
+
+/// 提示先把 App 移到「应用程序」
+private struct MoveNotice: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Text("请先退出，把云海记事本移到「应用程序」文件夹再打开，才能设为 txt 的默认打开软件。")
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button { DefaultApp.shared.needsMove = false } label: {
+                    Image(systemName: "xmark").frame(width: 20, height: 20).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).help("关闭提示")
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .background(Color.accentColor.opacity(0.12))
+            Divider()
         }
     }
 }
@@ -264,6 +286,17 @@ struct SettingsView: View {
                 Text("继续上次的内容（含未保存的）").tag(true)
                 Text("打开空白窗口").tag(false)
             }
+            LabeledContent("txt 的默认打开软件") {
+                if DefaultApp.shared.isDefault {
+                    HStack {
+                        Text("云海记事本")
+                        Button("恢复为「\(DefaultApp.shared.previousName)」") { DefaultApp.shared.restorePrevious() }
+                    }
+                } else {
+                    Button("设为云海记事本") { DefaultApp.shared.makeDefault() }
+                }
+            }
+            .disabled(DefaultApp.shared.busy)
             Toggle("记住最近使用的文件", isOn: $prefs.keepRecents)
             Toggle("拼写检查", isOn: $prefs.spellCheck)
             Toggle("自动更正（会自动改动输入的单词）", isOn: $prefs.autocorrect)
