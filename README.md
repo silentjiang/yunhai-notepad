@@ -1,42 +1,56 @@
 # 云海记事本
 
-一个开源、免费、简洁的 macOS 纯文本编辑器：打开 txt 时保留原来的编码和换行符，保存后可以在 Windows 上直接打开；新文件默认 UTF-8 + CRLF。
+一个开源、免费、简洁的纯文本编辑器，有 Mac 版和 iPhone 版：打开 txt 时保留原来的编码和换行符，保存后可以在 Windows 上直接打开；新文件默认 UTF-8 + CRLF。
+
+## 下载
+
+到[下载页](https://github.com/silentjiang/yunhai-notepad/releases/latest)选择对应的文件：
+
+| 设备 | 文件 | 系统要求 |
+| --- | --- | --- |
+| Mac | `yunhai-notepad-mac-arm64.zip` | macOS 14 或更高版本，仅支持 Apple 芯片（M 系列） |
+| iPhone | `yunhai-notepad-ios.ipa` | iOS 17 或更高版本（目前只在 iOS 27.3 上测试过） |
+
+## 安装
+
+- **Mac**：解压后双击 `云海记事本.app`。App 没有开发者数字签名，第一次打开如果被系统拦截，请到「系统设置 → 隐私与安全性」点「仍要打开」。
+- **iPhone**：没有上架 App Store，需要用电脑上的免费工具 iloader 安装。步骤见 **[iPhone 安装教程](docs/iPhone安装教程.md)**。
 
 ## 功能
 
-- 标签页，也可以新建窗口
+- 标签页
 - 查找、替换、转到指定行
-- 插入时间/日期（F5）
-- 字体、缩放、自动换行
+- 插入时间/日期
+- 字体、缩放
 - 状态栏：行列、字符数、缩放、换行符、编码
 - 支持 UTF-8、带有 BOM 的 UTF-8、UTF-16 LE / BE、ANSI；当前编码存不下某个字符时会先询问，不会悄悄丢字
 - 打印，可设置页眉页脚
-- 关闭后再打开，恢复标签页和未保存的内容（可在设置里关闭）
-
-## 系统要求
-
-- macOS 14 或更高版本
-- 仅支持 Apple 芯片（M 系列）
-
-## 第一次打开
-
-App 没有开发者数字签名。第一次打开如果被系统拦截，请到「系统设置 → 隐私与安全性」点「仍要打开」。
+- 关闭后再打开，恢复标签页和未保存的内容
+- Mac 版另有多窗口、可关闭的自动换行；iPhone 版固定自动换行，可以直接打开和保存「文件」App 里的 txt
 
 ## 隐私
 
 - 不收集任何数据。
 - 只有在你点「使用必应搜索」时，才会用浏览器打开必应，搜索选中的文字。
-- 为了下次能恢复，未保存的内容会以明文存在本机的 `~/Library/Application Support/云海记事本`。
+- 为了下次能恢复，未保存的内容会以明文存在本机：Mac 在 `~/Library/Application Support/云海记事本`，iPhone 在 App 自己的存储空间里，删除 App 时会一起删除。
 
 ## 自己编译
 
-需要 Xcode 或 Xcode Command Line Tools。在项目文件夹里运行：
+Mac 版需要 Xcode。如果编译失败，请先运行 `sudo xcode-select -s /Applications/Xcode.app`。在项目文件夹里运行：
 
 ```bash
 ./build.sh
 ```
 
 会生成 `云海记事本.app`（本地 ad-hoc 签名）。
+
+iPhone 版需要 Xcode 和 iOS 组件，代码在 `ios/`：
+
+```bash
+./scripts/package_ios.sh
+```
+
+会在项目旁边的 `云海记事本-发布` 文件夹里生成未签名的 `yunhai-notepad-ios.ipa`。
 
 ## 免责声明 / Disclaimer
 
