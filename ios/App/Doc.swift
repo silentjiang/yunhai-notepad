@@ -3,10 +3,8 @@ import UIKit
 
 /// 一个标签页：自带文本框和撤销记录，切换标签时互不影响。
 @MainActor @Observable final class Doc: NSObject, Identifiable, UITextViewDelegate {
-    let id: UUID
+    let id = UUID()
     var url: URL?
-    /// 下次启动后凭它重新打开“文件”App 里的文件
-    @ObservationIgnored var bookmark: Data?
     private(set) var format = TextFormat()
     private(set) var isDirty = false
     private(set) var stats = TextStats()
@@ -18,12 +16,9 @@ import UIKit
     @ObservationIgnored private var savedFormat = TextFormat()
     /// 用户主动选过换行符后，不再逐行保留混用的换行
     @ObservationIgnored private(set) var uniformEndings = false
-    @ObservationIgnored var needsBackup = false
     @ObservationIgnored let editor = EditorTextView.make()
-    @ObservationIgnored var onChange: () -> Void = {}
 
-    init(id: UUID = UUID()) {
-        self.id = id
+    override init() {
         super.init()
         editor.delegate = self
     }
@@ -43,9 +38,8 @@ import UIKit
 
     // MARK: 内容
 
-    func load(_ decoded: DecodedText, url: URL, bookmark: Data?) {
+    func load(_ decoded: DecodedText, url: URL) {
         self.url = url
-        self.bookmark = bookmark
         editor.text = decoded.text
         editor.undoManager?.removeAllActions()
         editor.selectedRange = NSRange(location: 0, length: 0)
@@ -70,23 +64,10 @@ import UIKit
         refresh()
     }
 
-    /// 恢复上次没保存的内容
-    func restore(text: String, format: TextFormat, base: DecodedText?, uniform: Bool) {
-        editor.text = text
-        self.base = base
-        savedText = (base?.text ?? "") as NSString
-        savedFormat = base?.format ?? TextFormat()
-        self.format = format
-        uniformEndings = uniform
-        refresh()
-    }
-
     private func refresh() {
         let dirty = format != savedFormat || (uniformEndings && base?.mixedEndings != nil) || !savedText.isEqual(to: text)
         if dirty != isDirty { isDirty = dirty }
-        needsBackup = true
         updateStats()
-        onChange()
     }
 
     private func updateStats() {

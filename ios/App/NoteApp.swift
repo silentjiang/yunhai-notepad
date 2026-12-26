@@ -11,7 +11,7 @@ import SwiftUI
                 .preferredColorScheme(prefs.theme.scheme)
                 .onOpenURL { url in Task { await model.open([url]) } }
                 .onChange(of: phase) {
-                    if phase == .active { Task { await model.reloadChangedFiles() } } else { model.saveSession() }
+                    if phase == .active { Task { await model.reloadChangedFiles() } }
                 }
         }
     }

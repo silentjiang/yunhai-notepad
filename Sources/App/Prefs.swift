@@ -18,7 +18,6 @@ enum Theme: String, CaseIterable {
     var spellCheck: Bool { didSet { store.set(spellCheck, forKey: "spellCheck"); changed() } }
     var autocorrect: Bool { didSet { store.set(autocorrect, forKey: "autocorrect"); changed() } }
     var openInNewWindow: Bool { didSet { store.set(openInNewWindow, forKey: "openInNewWindow") } }
-    var restoreSession: Bool { didSet { store.set(restoreSession, forKey: "restoreSession") } }
     var keepRecents: Bool {
         didSet { store.set(keepRecents, forKey: "keepRecents"); if !keepRecents { recents = [] } }
     }
@@ -29,8 +28,8 @@ enum Theme: String, CaseIterable {
     private init() {
         store.register(defaults: [
             "fontName": "Menlo-Regular", "fontSize": 13.0, "wordWrap": true, "statusBar": true,
-            "spellCheck": false, "autocorrect": false, "openInNewWindow": false, "restoreSession": true,
-            "keepRecents": true, "header": "&f", "footer": "第 &p 页", "NSQuitAlwaysKeepsWindows": false,
+            "spellCheck": false, "autocorrect": false, "openInNewWindow": false,
+            "keepRecents": false, "header": "&f", "footer": "第 &p 页", "NSQuitAlwaysKeepsWindows": false,
         ])
         theme = Theme(rawValue: store.string(forKey: "theme") ?? "") ?? .system
         fontName = store.string(forKey: "fontName")!
@@ -40,8 +39,9 @@ enum Theme: String, CaseIterable {
         spellCheck = store.bool(forKey: "spellCheck")
         autocorrect = store.bool(forKey: "autocorrect")
         openInNewWindow = store.bool(forKey: "openInNewWindow")
-        restoreSession = store.bool(forKey: "restoreSession")
         keepRecents = store.bool(forKey: "keepRecents")
+        // 没开“记住最近使用的文件”时，把旧版本记下的列表也清掉
+        if !store.bool(forKey: "keepRecents") { store.removeObject(forKey: "recents") }
         recents = store.stringArray(forKey: "recents") ?? []
         header = store.string(forKey: "header")!
         footer = store.string(forKey: "footer")!

@@ -23,17 +23,14 @@ import SwiftUI
 
     private(set) var windows: [NoteWindow] = []
     private var settings: NSWindow?
-    private var sessionTimer: Timer?
-    /// 最后一个窗口关掉后，会话已存好，不要再用空内容覆盖
-    private var sessionClosed = false
 
     // MARK: 启动与退出
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         buildMenu()
         Prefs.shared.applyTheme()
-        let docs = Prefs.shared.restoreSession ? Session.load() : []
-        newWindow(docs)
+        Session.purge()
+        newWindow()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -56,12 +53,9 @@ import SwiftUI
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if !Prefs.shared.restoreSession {
-            for window in windows {
-                for doc in window.model.docs where !window.model.confirmClose(doc) { return .terminateCancel }
-            }
+        for window in windows {
+            for doc in window.model.docs where !window.model.confirmClose(doc) { return .terminateCancel }
         }
-        saveSession()
         return .terminateNow
     }
 
@@ -77,7 +71,6 @@ import SwiftUI
             window.setFrameAutosaveName("main")
         }
         windows.append(window)
-        sessionClosed = false
         window.makeKeyAndOrderFront(nil)
         window.model.applyPrefs()
         window.model.focusEditor()
@@ -88,19 +81,13 @@ import SwiftUI
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard let window = sender as? NoteWindow else { return true }
-        if windows.count == 1, Prefs.shared.restoreSession { return true }
         for doc in window.model.docs where !window.model.confirmClose(doc) { return false }
         return true
     }
 
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NoteWindow else { return }
-        if windows.count == 1 {
-            if Prefs.shared.restoreSession { saveSession() } else { Session.save([]) }
-            sessionClosed = true
-        }
         windows.removeAll { $0 === window }
-        if !windows.isEmpty { scheduleSession() }
     }
 
     // MARK: 打开文件
@@ -123,21 +110,6 @@ import SwiftUI
                 newWindow([doc])
             }
         }
-    }
-
-    // MARK: 会话
-
-    func scheduleSession() {
-        sessionTimer?.invalidate()
-        sessionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
-            MainActor.assumeIsolated { AppDelegate.shared.saveSession() }
-        }
-    }
-
-    func saveSession() {
-        sessionTimer?.invalidate()
-        guard !sessionClosed, !windows.isEmpty else { return }
-        Session.save(windows.flatMap { $0.model.docs })
     }
 
     // MARK: 设置

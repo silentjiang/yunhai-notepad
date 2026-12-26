@@ -4,12 +4,9 @@ import UniformTypeIdentifiers
 /// “文件”App 里的文件（本机、iCloud 云盘、OneDrive 等）都要先取得访问权，并通过协调器读写。
 enum Files {
     /// 网盘文件可能要先下载，放到后台线程
-    static func read(_ url: URL) async throws -> (data: Data, bookmark: Data?) {
+    static func read(_ url: URL) async throws -> Data {
         try await Task.detached {
-            try access(url) {
-                let data = try coordinate(reading: url)
-                return (data, try? url.bookmarkData())
-            }
+            try access(url) { try coordinate(reading: url) }
         }.value
     }
 
@@ -26,11 +23,6 @@ enum Files {
                 guard try coordinate(reading: url) == data else { throw CocoaError(.fileWriteUnknown) }
             }
         }.value
-    }
-
-    static func resolve(_ bookmark: Data) -> URL? {
-        var stale = false
-        return try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
     }
 
     private static func access<T>(_ url: URL, _ body: () throws -> T) throws -> T {

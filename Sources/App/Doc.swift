@@ -4,7 +4,7 @@ import Observation
 
 /// 一个标签页：自带文本框和撤销记录，切换标签时互不影响。
 @MainActor @Observable final class Doc: NSObject, Identifiable, NSTextViewDelegate {
-    let id: UUID
+    let id = UUID()
     var url: URL?
     private(set) var format = TextFormat()
     private(set) var isDirty = false
@@ -16,15 +16,12 @@ import Observation
     @ObservationIgnored private var savedFormat = TextFormat()
     /// 用户主动选过换行符后，不再逐行保留混用的换行
     @ObservationIgnored private(set) var uniformEndings = false
-    @ObservationIgnored var needsBackup = false
 
     @ObservationIgnored let editor: EditorTextView
     @ObservationIgnored let scroll = NSScrollView()
     @ObservationIgnored private let undo = UndoManager()
-    @ObservationIgnored var onChange: () -> Void = {}
 
-    init(id: UUID = UUID()) {
-        self.id = id
+    override init() {
         editor = EditorTextView.make()
         super.init()
         scroll.documentView = editor
@@ -84,23 +81,10 @@ import Observation
         refresh()
     }
 
-    /// 恢复上次没保存的内容
-    func restore(text: String, format: TextFormat, base: DecodedText?, uniform: Bool) {
-        editor.string = text
-        self.base = base
-        savedText = (base?.text ?? "") as NSString
-        savedFormat = base?.format ?? TextFormat()
-        self.format = format
-        uniformEndings = uniform
-        refresh()
-    }
-
     private func refresh() {
         isDirty = format != savedFormat || (uniformEndings && base?.mixedEndings != nil)
             || !savedText.isEqual(to: editor.string)
-        needsBackup = true
         updateStats()
-        onChange()
     }
 
     private func updateStats() {

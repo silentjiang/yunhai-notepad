@@ -17,20 +17,15 @@ import UIKit
     var wrapAround = true
     var findMessage = ""
 
-    @ObservationIgnored private var sessionTimer: Timer?
-
     init() {
-        let restored = Session.load()
-        let list = restored.isEmpty ? [Doc()] : restored
-        docs = list
-        current = list.first { $0.id == Session.currentID } ?? list[0]
-        list.forEach(adopt)
-        // 没改过的文件启动时不读内容，这里再从原位置读
-        Task { await loadPending() }
+        Session.purge()
+        let blank = Doc()
+        docs = [blank]
+        current = blank
+        adopt(blank)
     }
 
     private func adopt(_ doc: Doc) {
-        doc.onChange = { [weak self] in self?.scheduleSession() }
         doc.apply(Prefs.shared, zoom: zoom)
     }
 
@@ -45,7 +40,6 @@ import UIKit
         current.editor.resignFirstResponder()
         current = doc
         findMessage = ""
-        scheduleSession()
     }
 
     func add(_ doc: Doc) {
@@ -73,9 +67,9 @@ import UIKit
         for url in urls {
             if let doc = docs.first(where: { $0.url?.standardizedFileURL == url.standardizedFileURL }) { select(doc); continue }
             do {
-                let (data, bookmark) = try await Files.read(url)
+                let data = try await Files.read(url)
                 let doc = Doc()
-                doc.load(TextCodec.decode(data), url: url, bookmark: bookmark)
+                doc.load(TextCodec.decode(data), url: url)
                 add(doc)
                 if TextTools.isLog(doc.text) {
                     let end = (doc.text as NSString).length
@@ -87,26 +81,13 @@ import UIKit
         }
     }
 
-    private func loadPending() async {
-        for doc in docs where doc.base == nil && doc.url != nil && !doc.isDirty {
-            guard let url = doc.url else { continue }
-            do {
-                let (data, bookmark) = try await Files.read(url)
-                doc.load(TextCodec.decode(data), url: url, bookmark: bookmark ?? doc.bookmark)
-            } catch {
-                // 文件已被移走或删除：去掉这个空标签，不让它看起来像空文件
-                remove(doc)
-            }
-        }
-    }
-
     func reopen(_ encoding: FileEncoding) async {
         let doc = current
         guard let url = doc.url else { return }
         if doc.isDirty, await Dialogs.ask("重新打开会放弃未保存的修改", "", ["重新打开", "取消"]) != 0 { return }
         do {
-            let (data, bookmark) = try await Files.read(url)
-            doc.load(try TextCodec.decode(data, as: encoding), url: url, bookmark: bookmark)
+            let data = try await Files.read(url)
+            doc.load(try TextCodec.decode(data, as: encoding), url: url)
         } catch is CodecError {
             await Dialogs.ask("这个文件不是\(encoding.title)编码", "用这种编码打开会丢失内容，所以没有切换。")
         } catch {
@@ -117,10 +98,10 @@ import UIKit
     /// 切回本程序时，把网盘同步过来的新内容读进来；有未保存修改的不动，保存时再问。
     func reloadChangedFiles() async {
         for doc in docs where !doc.isDirty {
-            guard let url = doc.url, let base = doc.base, let (data, bookmark) = try? await Files.read(url),
+            guard let url = doc.url, let base = doc.base, let data = try? await Files.read(url),
                   data != base.data, !doc.isDirty else { continue }
             let caret = doc.editor.selectedRange.location
-            doc.load(TextCodec.decode(data), url: url, bookmark: bookmark ?? doc.bookmark)
+            doc.load(TextCodec.decode(data), url: url)
             doc.editor.selectedRange = NSRange(location: min(caret, (doc.text as NSString).length), length: 0)
         }
     }
@@ -153,7 +134,7 @@ import UIKit
         guard let (data, format, text) = await encoded(doc) else { return false }
         busy = true
         defer { busy = false }
-        if let base = doc.base, let disk = try? await Files.read(url).data, disk != base.data {
+        if let base = doc.base, let disk = try? await Files.read(url), disk != base.data {
             switch await Dialogs.ask("“\(url.lastPathComponent)”已被其他程序修改",
                                      "继续保存会覆盖那边的修改。", ["另存为…", "覆盖", "取消"]) {
             case 0: return await saveToNewPlace(doc)
@@ -161,7 +142,6 @@ import UIKit
             default: return false
             }
         }
-        saveSession()
         do {
             try await Files.write(data, to: url)
             finish(doc, data, format, text)
@@ -180,10 +160,9 @@ import UIKit
             let temporary = try Files.temporary(data, name: name)
             defer { try? FileManager.default.removeItem(at: temporary.deletingLastPathComponent()) }
             guard let url = await Dialogs.export(temporary) else { return false }
-            let (written, bookmark) = try await Files.read(url)
+            let written = try await Files.read(url)
             guard written == data else { throw CocoaError(.fileWriteUnknown) }
             doc.url = url
-            doc.bookmark = bookmark
             finish(doc, data, format, text)
             return true
         } catch {
@@ -232,7 +211,6 @@ import UIKit
             docs = [blank]
         }
         if current === doc { current = docs[min(i, docs.count - 1)] }
-        scheduleSession()
     }
 
     // MARK: 编辑
@@ -288,19 +266,5 @@ import UIKit
         if result.count > 0 {
             current.replace(NSRange(location: 0, length: text.length), with: result.text, select: NSRange(location: 0, length: 0))
         }
-    }
-
-    // MARK: 会话
-
-    private func scheduleSession() {
-        sessionTimer?.invalidate()
-        sessionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.saveSession() }
-        }
-    }
-
-    func saveSession() {
-        sessionTimer?.invalidate()
-        Session.save(docs, current: current.id)
     }
 }

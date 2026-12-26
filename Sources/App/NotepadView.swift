@@ -282,10 +282,6 @@ struct SettingsView: View {
                 Text("在新标签页中打开").tag(false)
                 Text("在新窗口中打开").tag(true)
             }
-            Picker("启动时", selection: $prefs.restoreSession) {
-                Text("继续上次的内容（含未保存的）").tag(true)
-                Text("打开空白窗口").tag(false)
-            }
             LabeledContent("txt 的默认打开软件") {
                 if DefaultApp.shared.isDefault {
                     HStack {

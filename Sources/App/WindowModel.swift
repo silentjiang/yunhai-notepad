@@ -29,7 +29,6 @@ import UniformTypeIdentifiers
     }
 
     private func adopt(_ doc: Doc) {
-        doc.onChange = { AppDelegate.shared.scheduleSession() }
         doc.apply(Prefs.shared, zoom: zoom)
     }
 
@@ -44,7 +43,6 @@ import UniformTypeIdentifiers
         }
         adopt(doc)
         current = doc
-        AppDelegate.shared.scheduleSession()
     }
 
     // MARK: 命令
@@ -247,8 +245,7 @@ import UniformTypeIdentifiers
                 encoding = .utf8
                 data = try doc.encoded(as: encoding)
             }
-            // 直接写原文件（保留标签、权限和链接）；写之前先备份正文，写完再读回核对
-            AppDelegate.shared.saveSession()
+            // 直接写原文件（保留标签、权限和链接），写完再读回核对
             try data.write(to: url)
             guard try Data(contentsOf: url) == data else { throw CocoaError(.fileWriteUnknown) }
             var format = doc.format
@@ -280,7 +277,7 @@ import UniformTypeIdentifiers
     func close(_ doc: Doc) {
         guard confirmClose(doc), let i = docs.firstIndex(where: { $0 === doc }) else { return }
         if docs.count == 1 {
-            // 关掉最后一个标签就关窗口；换成空白页，下次启动不会再出现它
+            // 关掉最后一个标签就关窗口；先换成空白页，关窗口时就不会再问一遍
             let blank = Doc()
             docs = [blank]
             adopt(blank)
@@ -290,7 +287,6 @@ import UniformTypeIdentifiers
         }
         docs.remove(at: i)
         if current === doc { current = docs[min(i, docs.count - 1)] }
-        AppDelegate.shared.scheduleSession()
     }
 
     func select(_ doc: Doc) { current = doc }
